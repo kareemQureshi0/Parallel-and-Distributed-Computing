@@ -16,19 +16,18 @@ typedef struct
 {
     int roll_no;
     float avg;
-}HeapNode;
+} HeapNode;
 
 int isBetter(HeapNode a, HeapNode b)
 {
-    if(a.avg!=b.avg)                    // This method will return true or false 0
+    if (a.avg != b.avg) // This method will return true or false 0
     {
-        return a.avg>b.avg;
+        return a.avg > b.avg;
     }
-    return a.roll_no<b.roll_no;
-    
+    return a.roll_no < b.roll_no;
 }
 
-void swap(HeapNode *a,HeapNode *b)
+void swap(HeapNode *a, HeapNode *b)
 {
     HeapNode temp;
     temp = *a;
@@ -58,37 +57,36 @@ void sortTopTen(HeapNode arr[], int size)
     }
 }
 
-
-void minHeapifyDown(HeapNode heap[],int size, int index)
+void minHeapifyDown(HeapNode heap[], int size, int index)
 {
     int worst = index;
-    int left = 2 * index +1;
-    int right = 2 * index +2;
+    int left = 2 * index + 1;
+    int right = 2 * index + 2;
 
-    if(left < size && isBetter(heap[worst],heap[left]))
+    if (left < size && isBetter(heap[worst], heap[left]))
     {
         worst = left;
     }
 
-    if (right < size && isBetter(heap[worst],heap[right]))
+    if (right < size && isBetter(heap[worst], heap[right]))
     {
         worst = right;
     }
 
-    if(worst!= index)
+    if (worst != index)
     {
-        swap(&heap[index],&heap[worst]);
-        minHeapifyDown(heap,size,worst);
+        swap(&heap[index], &heap[worst]);
+        minHeapifyDown(heap, size, worst);
     }
 }
 
-void minHeapifyUp(HeapNode heap[],int index)
+void minHeapifyUp(HeapNode heap[], int index)
 {
-    int parent = (index-1)/2;
-    if(index>0 && isBetter(heap[parent],heap[index]))
+    int parent = (index - 1) / 2;
+    if (index > 0 && isBetter(heap[parent], heap[index]))
     {
-        swap(&heap[index],&heap[parent]);
-        minHeapifyUp(heap,parent);
+        swap(&heap[index], &heap[parent]);
+        minHeapifyUp(heap, parent);
     }
 }
 
@@ -207,8 +205,6 @@ int benchSequential(char *filename)
     int pass1 = 0, pass2 = 0, pass3 = 0, pass4 = 0, pass5 = 0;
     HeapNode top_10[K];
     int heapSize = 0;
-    
-
 
     double start_analysis = omp_get_wtime();
 
@@ -218,9 +214,9 @@ int benchSequential(char *filename)
     {
 
         total += database[i].subj1 + database[i].subj2 + database[i].subj3 + database[i].subj4 + database[i].subj5;
-        int student_total = database[i].subj1 + database[i].subj2 + 
-                    database[i].subj3 + database[i].subj4 + 
-                    database[i].subj5;
+        int student_total = database[i].subj1 + database[i].subj2 +
+                            database[i].subj3 + database[i].subj4 +
+                            database[i].subj5;
 
         subj1_total += database[i].subj1;
         subj2_total += database[i].subj2;
@@ -334,23 +330,23 @@ int benchSequential(char *filename)
             lowest_roll = i + 1;
             min_subj = "S5";
         }
-        
-        // Top 10 
 
-        HeapNode current = {database[i].roll_no,student_total/5.0f};
+        // Top 10
 
-        if(heapSize<10)
+        HeapNode current = {database[i].roll_no, student_total / 5.0f};
+
+        if (heapSize < 10)
         {
             top_10[heapSize] = current;
-            minHeapifyUp(top_10,heapSize);
+            minHeapifyUp(top_10, heapSize);
             heapSize++;
         }
-        else if(isBetter(current,top_10[0])){
+        else if (isBetter(current, top_10[0]))
+        {
             top_10[0] = current;
-            minHeapifyDown(top_10,K,0);
+            minHeapifyDown(top_10, K, 0);
         }
     }
-
 
     average = total / (record * 5.0);
 
@@ -366,7 +362,6 @@ int benchSequential(char *filename)
     float avg_of_S4 = ((float)pass4 / (float)record) * 100.0;
     float avg_of_S5 = ((float)pass5 / (float)record) * 100.0;
 
-
     double end_analysis = omp_get_wtime();
 
     printf("\nStudents: %d\n", record);
@@ -377,17 +372,17 @@ int benchSequential(char *filename)
     printf("Highest marks: %d (Roll: %d %s)\n", max, highest_roll, max_subj);
     printf("Lowest marks: %d (Roll: %d %s)\n", min, lowest_roll, min_subj);
     printf("Top 10: ");
-    sortTopTen(top_10,heapSize);
-    for(int i = 0;i<heapSize;i++)
+    sortTopTen(top_10, heapSize);
+    for (int i = 0; i < heapSize; i++)
     {
-        printf("roll %d (%.1f) ",top_10[i].roll_no,top_10[i].avg);
+        printf("roll %d (%.1f) ", top_10[i].roll_no, top_10[i].avg);
     }
     printf("\nStatistical Analysis %lf\n", end_analysis - start_analysis);
     printf("File Analysis: %lf\n", end - start);
 
     free(database);
     fclose(file);
-    
+
     return 0;
 }
 
@@ -400,7 +395,7 @@ int main(int argc, char *argv[])
 
     printf("\nAnalysis of Medium CSV file\n");
     benchSequential("medium.csv");
-    
+
     printf("\nAnalysis of Large CSV file\n");
     benchSequential("large.csv");
 
