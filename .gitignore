@@ -6,4 +6,6 @@ Sequential/seq
 OpenMP/open
 OpenMP/*.csv
 MPI/*.csv
+MPI/main
+.vscode/
 Hybrid(OpenMP + MPI)/*.csv
