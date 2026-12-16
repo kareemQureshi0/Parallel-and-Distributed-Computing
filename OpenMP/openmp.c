@@ -1,459 +1,351 @@
-
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <omp.h>
 
-#define SUBJECTS 5
-#define TOP 10
+#define K 10
 
-const char* subject_names[SUBJECTS] = {
-    "S1", "S2", "S3", "S4", "S5"
-};
-
-/* Student information */
-typedef struct {
-    long roll;
-    int marks[SUBJECTS];
+typedef struct
+{
+    int roll_no;
+    int subj1, subj2, subj3, subj4, subj5;
 } Student;
 
-/* Top student information */
-typedef struct {
-    long roll;
-    int total;
-} TopStudent;
+typedef struct
+{
+    int roll_no;
+    int total; // Compared by integer total (out of 500) per spec
+    float avg;
+} HeapNode;
 
-/* Thread-local results */
-typedef struct {
-    int highest;
-    long high_roll;
-    int high_subject;
+// Cache-line aligned (64 bytes) to prevent false sharing between threads
+typedef struct __attribute__((aligned(64)))
+{
+    int max;
+    int highest_roll;
+    int max_subj_idx;
 
-    int lowest;
-    long low_roll;
-    int low_subject;
+    int min;
+    int lowest_roll;
+    int min_subj_idx;
 
-    TopStudent top[TOP];
-    int top_count;
+    HeapNode top_10[K];
+    int heapSize;
 } ThreadResult;
 
+const char *subj_names[5] = {"S1", "S2", "S3", "S4", "S5"};
 
-/* Check whether candidate should appear first */
-int better(TopStudent a, TopStudent b)
+int isBetter(HeapNode a, HeapNode b)
 {
     if (a.total != b.total)
+    {
         return a.total > b.total;
-
-    return a.roll < b.roll;
+    }
+    return a.roll_no < b.roll_no;
 }
 
-
-/* Insert student into sorted Top 10 list */
-void insert_top(TopStudent list[], int* count,
-    TopStudent candidate)
+void swap(HeapNode *a, HeapNode *b)
 {
-    int pos = 0;
-
-    while (pos < *count && !better(candidate, list[pos]))
-        pos++;
-
-    if (pos >= TOP)
-        return;
-
-    int limit = (*count < TOP) ? *count : TOP - 1;
-
-    for (int i = limit; i > pos; i--)
-        list[i] = list[i - 1];
-
-    list[pos] = candidate;
-
-    if (*count < TOP)
-        (*count)++;
+    HeapNode temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
-
-/* Compare locations when marks are equal */
-int earlier(long roll1, int sub1,
-    long roll2, int sub2)
+void sortTopTen(HeapNode arr[], int size)
 {
-    if (roll1 != roll2)
-        return roll1 < roll2;
-
-    return sub1 < sub2;
-}
-
-
-/* Read student records from CSV file */
-Student* read_students(const char* filename, long* n)
-{
-    FILE* fp = fopen(filename, "r");
-
-    if (!fp) {
-        perror("File opening failed");
-        return NULL;
-    }
-
-    char line[1024];
-
-    /* Skip CSV header */
-    if (fgets(line, sizeof(line), fp) == NULL) {
-        fclose(fp);
-        *n = 0;
-        return NULL;
-    }
-
-    long allocated = 100000;
-    *n = 0;
-
-    Student* students =
-        malloc(allocated * sizeof(Student));
-
-    if (!students) {
-        perror("Memory allocation failed");
-        fclose(fp);
-        return NULL;
-    }
-
-    while (fgets(line, sizeof(line), fp) != NULL) {
-
-        Student s;
-
-        int fields = sscanf(line,
-            "%ld,%d,%d,%d,%d,%d",
-            &s.roll,
-            &s.marks[0],
-            &s.marks[1],
-            &s.marks[2],
-            &s.marks[3],
-            &s.marks[4]);
-
-        if (fields != 6) {
-            fprintf(stderr, "Invalid CSV row\n");
-
-            free(students);
-            fclose(fp);
-
-            return NULL;
-        }
-
-        if (*n == allocated) {
-
-            allocated *= 2;
-
-            Student* temp = realloc(
-                students,
-                allocated * sizeof(Student)
-            );
-
-            if (!temp) {
-                perror("Memory allocation failed");
-
-                free(students);
-                fclose(fp);
-
-                return NULL;
+    for (int i = 0; i < size - 1; i++)
+    {
+        int swapped = 0;
+        for (int j = 0; j < size - i - 1; j++)
+        {
+            if (isBetter(arr[j + 1], arr[j]))
+            {
+                swap(&arr[j], &arr[j + 1]);
+                swapped = 1;
             }
-
-            students = temp;
         }
-
-        students[*n] = s;
-        (*n)++;
+        if (!swapped)
+            break;
     }
-
-    fclose(fp);
-
-    return students;
 }
 
-
-/* Main function */
-int main(int argc, char* argv[])
+void minHeapifyDown(HeapNode heap[], int size, int index)
 {
-    if (argc != 2) {
-        printf("Usage: %s input.csv\n", argv[0]);
-        return 1;
+    int worst = index;
+    int left = 2 * index + 1;
+    int right = 2 * index + 2;
+
+    if (left < size && isBetter(heap[worst], heap[left]))
+        worst = left;
+
+    if (right < size && isBetter(heap[worst], heap[right]))
+        worst = right;
+
+    if (worst != index)
+    {
+        swap(&heap[index], &heap[worst]);
+        minHeapifyDown(heap, size, worst);
+    }
+}
+
+void minHeapifyUp(HeapNode heap[], int index)
+{
+    int parent = (index - 1) / 2;
+    if (index > 0 && isBetter(heap[parent], heap[index]))
+    {
+        swap(&heap[index], &heap[parent]);
+        minHeapifyUp(heap, parent);
+    }
+}
+
+int isEarlier(int r1, int s1, int r2, int s2)
+{
+    if (r1 != r2)
+        return r1 < r2;
+    return s1 < s2;
+}
+
+int benchOpenMP(char *filename)
+{
+    FILE *file = fopen(filename, "r");
+    if (file == NULL)
+    {
+        printf("File not Found\n");
+        return -1;
     }
 
-    /* Measure CSV reading time */
-    double read_start = omp_get_wtime();
-
-    long n = 0;
-
-    Student* students =
-        read_students(argv[1], &n);
-
-    double read_end = omp_get_wtime();
-
-    if (!students) {
-        fprintf(stderr, "Unable to load student records.\n");
-        return 1;
+    // Skip header line safely
+    char header[256];
+    if (fgets(header, sizeof(header), file) == NULL)
+    {
+        printf("Header is not skipped! Operation Failed\n");
+        fclose(file);
+        return -1;
     }
 
-    if (n == 0) {
-        printf("No student records found.\n");
-        free(students);
+    double start = omp_get_wtime();
+
+    int read = 0;
+    int record = 0;
+    int capacity = 2000;
+
+    Student *database = (Student *)malloc(sizeof(Student) * capacity);
+    if (database == NULL)
+    {
+        printf("Allocation Failed\n");
+        fclose(file);
         return 0;
     }
 
-    /* Get maximum available OpenMP threads */
-    int threads = omp_get_max_threads();
-
-    ThreadResult* local =
-        calloc(threads, sizeof(ThreadResult));
-
-    if (!local) {
-        perror("Memory allocation failed");
-        free(students);
-        return 1;
+    while ((read = fscanf(file, "%d,%d,%d,%d,%d,%d",
+                          &database[record].roll_no,
+                          &database[record].subj1,
+                          &database[record].subj2,
+                          &database[record].subj3,
+                          &database[record].subj4,
+                          &database[record].subj5)) == 6)
+    {
+        record++;
+        if (record >= capacity)
+        {
+            capacity *= 2;
+            Student *temp = (Student *)realloc(database, sizeof(Student) * capacity);
+            if (temp == NULL)
+            {
+                printf("Reallocation Failed\n");
+                free(database);
+                fclose(file);
+                return 0;
+            }
+            database = temp;
+        }
     }
 
-    /* Initialize thread-local minimum and maximum */
-    for (int t = 0; t < threads; t++) {
+    double end = omp_get_wtime();
 
-        local[t].highest = -1;
-        local[t].lowest = 101;
+    long long total = 0;
+    long long subj1_total = 0, subj2_total = 0, subj3_total = 0, subj4_total = 0, subj5_total = 0;
+    int pass = 0, fail = 0;
+    int pass1 = 0, pass2 = 0, pass3 = 0, pass4 = 0, pass5 = 0;
+    int max = -1, min = 101;
 
-        local[t].top_count = 0;
+    int num_threads = omp_get_max_threads();
+    ThreadResult *local = (ThreadResult *)aligned_alloc(64, sizeof(ThreadResult) * num_threads);
+    for (int t = 0; t < num_threads; t++)
+    {
+        local[t].max = -1;
+        local[t].highest_roll = 0;
+        local[t].max_subj_idx = 0;
+        local[t].min = 101;
+        local[t].lowest_roll = 0;
+        local[t].min_subj_idx = 0;
+        local[t].heapSize = 0;
     }
 
-    /* Global reduction variables */
-    long long total_sum = 0;
-    long long passed = 0;
-
-    long long subject_sum[SUBJECTS] = { 0 };
-    long long subject_pass[SUBJECTS] = { 0 };
-
-    int highest = -1;
-    int lowest = 101;
-
-    /* Start analysis timer */
-    double analysis_start = omp_get_wtime();
-
-    /*
-       Parallel student analysis using OpenMP.
-       Each thread processes a portion of students.
-    */
+    double start_analysis = omp_get_wtime();
 
 #pragma omp parallel for schedule(static) \
-        reduction(+:total_sum, passed, \
-        subject_sum[:SUBJECTS], subject_pass[:SUBJECTS]) \
-        reduction(max:highest) \
-        reduction(min:lowest)
-
-    for (long i = 0; i < n; i++) {
-
+    reduction(+ : total, subj1_total, subj2_total, subj3_total, subj4_total, subj5_total, pass, fail, pass1, pass2, pass3, pass4, pass5) \
+    reduction(max : max) \
+    reduction(min : min)
+    for (int i = 0; i < record; i++)
+    {
         int tid = omp_get_thread_num();
+        ThreadResult *tr = &local[tid];
 
-        ThreadResult* r = &local[tid];
+        int s[5] = {
+            database[i].subj1,
+            database[i].subj2,
+            database[i].subj3,
+            database[i].subj4,
+            database[i].subj5};
 
-        Student s = students[i];
+        int student_total = s[0] + s[1] + s[2] + s[3] + s[4];
+        total += student_total;
 
-        int total = 0;
-        int student_pass = 1;
+        subj1_total += s[0];
+        subj2_total += s[1];
+        subj3_total += s[2];
+        subj4_total += s[3];
+        subj5_total += s[4];
 
-        /* Process five subjects */
-        for (int j = 0; j < SUBJECTS; j++) {
+        if ((s[0] >= 50) && (s[1] >= 50) && (s[2] >= 50) && (s[3] >= 50) && (s[4] >= 50))
+            pass++;
+        else
+            fail++;
 
-            int mark = s.marks[j];
+        if (s[0] >= 50) pass1++;
+        if (s[1] >= 50) pass2++;
+        if (s[2] >= 50) pass3++;
+        if (s[3] >= 50) pass4++;
+        if (s[4] >= 50) pass5++;
 
-            total += mark;
+        for (int j = 0; j < 5; j++)
+        {
+            if (s[j] > max) max = s[j];
+            if (s[j] < min) min = s[j];
 
-            /* Global sum reductions */
-            total_sum += mark;
-            subject_sum[j] += mark;
-
-            /* Subject pass count */
-            if (mark >= 50) {
-                subject_pass[j]++;
-            }
-            else {
-                student_pass = 0;
-            }
-
-            /* Global maximum and minimum */
-            if (mark > highest)
-                highest = mark;
-
-            if (mark < lowest)
-                lowest = mark;
-
-            /* Thread-local highest mark location */
-            if (mark > r->highest ||
-                (mark == r->highest &&
-                    earlier(s.roll, j,
-                        r->high_roll,
-                        r->high_subject))) {
-
-                r->highest = mark;
-                r->high_roll = s.roll;
-                r->high_subject = j;
+            if (s[j] > tr->max || (s[j] == tr->max && isEarlier(database[i].roll_no, j, tr->highest_roll, tr->max_subj_idx)))
+            {
+                tr->max = s[j];
+                tr->highest_roll = database[i].roll_no;
+                tr->max_subj_idx = j;
             }
 
-            /* Thread-local lowest mark location */
-            if (mark < r->lowest ||
-                (mark == r->lowest &&
-                    earlier(s.roll, j,
-                        r->low_roll,
-                        r->low_subject))) {
-
-                r->lowest = mark;
-                r->low_roll = s.roll;
-                r->low_subject = j;
+            if (s[j] < tr->min || (s[j] == tr->min && isEarlier(database[i].roll_no, j, tr->lowest_roll, tr->min_subj_idx)))
+            {
+                tr->min = s[j];
+                tr->lowest_roll = database[i].roll_no;
+                tr->min_subj_idx = j;
             }
         }
 
-        /* Count students who passed all subjects */
-        if (student_pass)
-            passed++;
-
-        /* Thread-local Top 10 */
-        TopStudent candidate;
-
-        candidate.roll = s.roll;
-        candidate.total = total;
-
-        insert_top(
-            r->top,
-            &r->top_count,
-            candidate
-        );
+        HeapNode current = {database[i].roll_no, student_total, student_total / 5.0f};
+        if (tr->heapSize < K)
+        {
+            tr->top_10[tr->heapSize] = current;
+            minHeapifyUp(tr->top_10, tr->heapSize);
+            tr->heapSize++;
+        }
+        else if (isBetter(current, tr->top_10[0]))
+        {
+            tr->top_10[0] = current;
+            minHeapifyDown(tr->top_10, K, 0);
+        }
     }
 
-    /* Merge thread-local results */
+    // Merge thread-local results
+    int highest_roll = 0, max_subj_idx = 0, high_found = 0;
+    int lowest_roll = 0, min_subj_idx = 0, low_found = 0;
+    HeapNode top_10[K];
+    int heapSize = 0;
 
-    long high_roll = 0;
-    long low_roll = 0;
-
-    int high_subject = 0;
-    int low_subject = 0;
-
-    int high_found = 0;
-    int low_found = 0;
-
-    TopStudent final_top[TOP];
-    int final_count = 0;
-
-    for (int t = 0; t < threads; t++) {
-
-        ThreadResult* r = &local[t];
-
-        /* Merge highest mark location */
-        if (r->highest == highest) {
-
-            if (!high_found ||
-                earlier(r->high_roll,
-                    r->high_subject,
-                    high_roll,
-                    high_subject)) {
-
-                high_roll = r->high_roll;
-                high_subject = r->high_subject;
+    for (int t = 0; t < num_threads; t++)
+    {
+        if (local[t].max == max)
+        {
+            if (!high_found || isEarlier(local[t].highest_roll, local[t].max_subj_idx, highest_roll, max_subj_idx))
+            {
+                highest_roll = local[t].highest_roll;
+                max_subj_idx = local[t].max_subj_idx;
                 high_found = 1;
             }
         }
 
-        /* Merge lowest mark location */
-        if (r->lowest == lowest) {
-
-            if (!low_found ||
-                earlier(r->low_roll,
-                    r->low_subject,
-                    low_roll,
-                    low_subject)) {
-
-                low_roll = r->low_roll;
-                low_subject = r->low_subject;
+        if (local[t].min == min)
+        {
+            if (!low_found || isEarlier(local[t].lowest_roll, local[t].min_subj_idx, lowest_roll, min_subj_idx))
+            {
+                lowest_roll = local[t].lowest_roll;
+                min_subj_idx = local[t].min_subj_idx;
                 low_found = 1;
             }
         }
 
-        /* Merge Top 10 lists */
-        for (int j = 0; j < r->top_count; j++) {
-
-            insert_top(
-                final_top,
-                &final_count,
-                r->top[j]
-            );
+        for (int j = 0; j < local[t].heapSize; j++)
+        {
+            HeapNode candidate = local[t].top_10[j];
+            if (heapSize < K)
+            {
+                top_10[heapSize] = candidate;
+                minHeapifyUp(top_10, heapSize);
+                heapSize++;
+            }
+            else if (isBetter(candidate, top_10[0]))
+            {
+                top_10[0] = candidate;
+                minHeapifyDown(top_10, K, 0);
+            }
         }
     }
 
-    /* Stop analysis timer */
-    double analysis_end = omp_get_wtime();
+    double average = (double)total / (record * 5.0);
+    double avg_of_subj1 = (double)subj1_total / (double)record;
+    double avg_of_subj2 = (double)subj2_total / (double)record;
+    double avg_of_subj3 = (double)subj3_total / (double)record;
+    double avg_of_subj4 = (double)subj4_total / (double)record;
+    double avg_of_subj5 = (double)subj5_total / (double)record;
 
-    /* Display final results */
+    double avg_of_S1 = ((double)pass1 / (double)record) * 100.0;
+    double avg_of_S2 = ((double)pass2 / (double)record) * 100.0;
+    double avg_of_S3 = ((double)pass3 / (double)record) * 100.0;
+    double avg_of_S4 = ((double)pass4 / (double)record) * 100.0;
+    double avg_of_S5 = ((double)pass5 / (double)record) * 100.0;
 
-    printf("\n========== OPENMP RESULTS ==========\n");
+    double end_analysis = omp_get_wtime();
 
-    printf("Students: %ld\n", n);
-
-    printf("Overall average: %.4f\n",
-        (double)total_sum / (n * SUBJECTS));
-
-    printf("Highest mark: %d (roll %ld, %s)\n",
-        highest,
-        high_roll,
-        subject_names[high_subject]);
-
-    printf("Lowest mark: %d (roll %ld, %s)\n",
-        lowest,
-        low_roll,
-        subject_names[low_subject]);
-
-    printf("Passed / Failed: %lld / %lld\n",
-        passed,
-        n - passed);
-
-    /* Subject averages */
-    printf("\nSubject averages:\n");
-
-    for (int j = 0; j < SUBJECTS; j++) {
-
-        printf("%s: %.4f\n",
-            subject_names[j],
-            (double)subject_sum[j] / n);
+    printf("\nStudents: %d\n", record);
+    printf("Overall Average: %.4f\n", average);
+    printf("Passed %d / Failed: %d\n", pass, fail);
+    printf("Subject Average: S1 %.4f S2 %.4f S3 %.4f S4 %.4f S5 %.4f \n", avg_of_subj1, avg_of_subj2, avg_of_subj3, avg_of_subj4, avg_of_subj5);
+    printf("Subject pass rate: S1: %.2f%% S2: %.2f%% S3: %.2f%% S4: %.2f%% S5: %.2f%% \n", avg_of_S1, avg_of_S2, avg_of_S3, avg_of_S4, avg_of_S5);
+    printf("Highest marks: %d (Roll: %d %s)\n", max, highest_roll, subj_names[max_subj_idx]);
+    printf("Lowest marks: %d (Roll: %d %s)\n", min, lowest_roll, subj_names[min_subj_idx]);
+    printf("Top 10: ");
+    sortTopTen(top_10, heapSize);
+    for (int i = 0; i < heapSize; i++)
+    {
+        printf("roll %d (%.2f) ", top_10[i].roll_no, top_10[i].avg);
     }
+    printf("\nStatistical Analysis %lf\n", end_analysis - start_analysis);
+    printf("File Analysis: %lf\n", end - start);
 
-    /* Subject pass rates */
-    printf("\nSubject pass rates:\n");
-
-    for (int j = 0; j < SUBJECTS; j++) {
-
-        printf("%s: %.2f%%\n",
-            subject_names[j],
-            (double)subject_pass[j] * 100.0 / n);
-    }
-
-    /* Display Top 10 students */
-    printf("\nTop 10 Students:\n");
-
-    for (int i = 0; i < final_count; i++) {
-
-        printf("%d. Roll %ld | Average: %.2f\n",
-            i + 1,
-            final_top[i].roll,
-            final_top[i].total / 5.0);
-    }
-
-    /* Execution times */
-    printf("\n========== EXECUTION TIME ==========\n");
-
-    printf("Read time: %.6f seconds\n",
-        read_end - read_start);
-
-    printf("Analysis time: %.6f seconds\n",
-        analysis_end - analysis_start);
-
-    printf("Total time: %.6f seconds\n",
-        (read_end - read_start) +
-        (analysis_end - analysis_start));
-
-    printf("Threads used: %d\n", threads);
-
-    /* Release allocated memory */
     free(local);
-    free(students);
+    free(database);
+    fclose(file);
+
+    return 0;
+}
+
+int main(int argc, char *argv[])
+{
+    printf("Analysis of Small CSV file\n");
+    benchOpenMP("small.csv");
+
+    printf("\nAnalysis of Medium CSV file\n");
+    benchOpenMP("medium.csv");
+
+    printf("\nAnalysis of Large CSV file\n");
+    benchOpenMP("large.csv");
 
     return 0;
 }
