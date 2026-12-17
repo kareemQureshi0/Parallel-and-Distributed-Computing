@@ -45,7 +45,6 @@ GroupNN_ResultAnalysis/
 └── GroupNN_Report.pdf
 ```
 
-*(Generated CSV datasets are excluded from this archive as required.)*
 
 ---
 
