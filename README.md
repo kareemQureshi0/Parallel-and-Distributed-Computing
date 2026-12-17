@@ -1,4 +1,4 @@
-# CS-401 Semester Project: Parallel and Distributed Student Result Analysis System
+# CS-363 Semester Project: Parallel and Distributed Student Result Analysis System
 
 **Course:** CS-363 Parallel and Distributed Computing  
 **Instructor:** Dr. Tariq Sadad  
