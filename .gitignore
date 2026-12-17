@@ -9,3 +9,4 @@ MPI/*.csv
 MPI/main
 .vscode/
 Hybrid(OpenMP + MPI)/*.csv
+Hybrid(OpenMP + MPI)/hybrid

@@ -1,0 +1,181 @@
+version,procs,threads,dataset,run,read_time,analysis_time
+Sequential,1,1,small,1,0.052453,0.003389
+Sequential,1,1,medium,1,0.619631,0.033412
+Sequential,1,1,large,1,4.425495,0.295932
+Sequential,1,1,small,2,0.057018,0.003328
+Sequential,1,1,medium,2,0.432628,0.030648
+Sequential,1,1,large,2,4.644829,0.325123
+Sequential,1,1,small,3,0.050279,0.003276
+Sequential,1,1,medium,3,0.791916,0.03358
+Sequential,1,1,large,3,4.516422,0.320624
+Sequential,1,1,small,4,0.051679,0.003095
+Sequential,1,1,medium,4,0.45461,0.032377
+Sequential,1,1,large,4,4.622868,0.293563
+Sequential,1,1,small,5,0.049621,0.003245
+Sequential,1,1,medium,5,0.486095,0.033005
+Sequential,1,1,large,5,4.670582,0.325266
+OpenMP,1,1,small,1,0.055003,0.002669
+OpenMP,1,1,medium,1,0.790096,0.026006
+OpenMP,1,1,large,1,4.381931,0.235099
+OpenMP,1,1,small,2,0.051674,0.002437
+OpenMP,1,1,medium,2,0.441746,0.031077
+OpenMP,1,1,large,2,4.347974,0.232737
+OpenMP,1,1,small,3,0.047824,0.00282
+OpenMP,1,1,medium,3,0.435128,0.02425
+OpenMP,1,1,large,3,4.315763,0.241723
+OpenMP,1,1,small,4,0.053128,0.002535
+OpenMP,1,1,medium,4,0.435383,0.025584
+OpenMP,1,1,large,4,4.314167,0.232945
+OpenMP,1,1,small,5,0.046193,0.002699
+OpenMP,1,1,medium,5,0.430123,0.023234
+OpenMP,1,1,large,5,4.276349,0.236743
+OpenMP,1,2,small,1,0.048049,0.001364
+OpenMP,1,2,medium,1,0.445751,0.014
+OpenMP,1,2,large,1,4.304164,0.12407
+OpenMP,1,2,small,2,0.050919,0.001477
+OpenMP,1,2,medium,2,0.431544,0.012293
+OpenMP,1,2,large,2,4.344885,0.122586
+OpenMP,1,2,small,3,0.04897,0.001385
+OpenMP,1,2,medium,3,0.438658,0.012204
+OpenMP,1,2,large,3,4.354663,0.125139
+OpenMP,1,2,small,4,0.055245,0.001363
+OpenMP,1,2,medium,4,0.433484,0.012523
+OpenMP,1,2,large,4,4.341447,0.134599
+OpenMP,1,2,small,5,0.047859,0.001379
+OpenMP,1,2,medium,5,0.433844,0.012318
+OpenMP,1,2,large,5,4.453666,0.12408
+OpenMP,1,4,small,1,0.049838,0.003776
+OpenMP,1,4,medium,1,0.436568,0.011172
+OpenMP,1,4,large,1,4.332033,0.116102
+OpenMP,1,4,small,2,0.055417,0.005019
+OpenMP,1,4,medium,2,0.431022,0.01122
+OpenMP,1,4,large,2,4.302927,0.112671
+OpenMP,1,4,small,3,0.05826,0.001328
+OpenMP,1,4,medium,3,0.435506,0.011132
+OpenMP,1,4,large,3,4.417521,0.110195
+OpenMP,1,4,small,4,0.04915,0.004149
+OpenMP,1,4,medium,4,0.433522,0.010951
+OpenMP,1,4,large,4,4.347016,0.111034
+OpenMP,1,4,small,5,0.052806,0.001318
+OpenMP,1,4,medium,5,0.461145,0.013077
+OpenMP,1,4,large,5,4.328117,0.114895
+OpenMP,1,8,small,1,0.052212,0.001801
+OpenMP,1,8,medium,1,0.446353,0.012643
+OpenMP,1,8,large,1,4.579069,0.18479
+OpenMP,1,8,small,2,0.099297,0.003853
+OpenMP,1,8,medium,2,0.566414,0.014916
+OpenMP,1,8,large,2,4.643252,0.140339
+OpenMP,1,8,small,3,0.049462,0.002561
+OpenMP,1,8,medium,3,0.505601,0.01345
+OpenMP,1,8,large,3,4.880319,0.133361
+OpenMP,1,8,small,4,0.083763,0.002199
+OpenMP,1,8,medium,4,0.757193,0.014205
+OpenMP,1,8,large,4,4.958211,0.120441
+OpenMP,1,8,small,5,0.051582,0.001577
+OpenMP,1,8,medium,5,0.426212,0.014583
+OpenMP,1,8,large,5,5.07011,0.112609
+MPI,1,1,small,1,0.0549,0.006213
+MPI,1,1,medium,1,0.567658,0.049666
+MPI,1,1,large,1,5.600901,0.523946
+MPI,1,1,small,2,0.042654,0.004193
+MPI,1,1,medium,2,0.527985,0.044408
+MPI,1,1,large,2,4.99097,0.477494
+MPI,1,1,small,3,0.042835,0.004069
+MPI,1,1,medium,3,0.512053,0.042855
+MPI,1,1,large,3,6.444483,0.468528
+MPI,1,1,small,4,0.041594,0.003959
+MPI,1,1,medium,4,0.439563,0.048481
+MPI,1,1,large,4,4.822801,0.494662
+MPI,1,1,small,5,0.051724,0.004225
+MPI,1,1,medium,5,0.482388,0.046076
+MPI,1,1,large,5,4.690632,0.430974
+MPI,2,1,small,1,0.055442,0.004025
+MPI,2,1,medium,1,0.582077,0.02966
+MPI,2,1,large,1,6.7077,0.276526
+MPI,2,1,small,2,0.053162,0.002806
+MPI,2,1,medium,2,0.484702,0.02942
+MPI,2,1,large,2,4.807384,0.277994
+MPI,2,1,small,3,0.04751,0.002846
+MPI,2,1,medium,3,0.487511,0.030953
+MPI,2,1,large,3,5.075237,0.315153
+MPI,2,1,small,4,0.044301,0.002899
+MPI,2,1,medium,4,0.501715,0.036894
+MPI,2,1,large,4,5.397677,0.329783
+MPI,2,1,small,5,0.060505,0.003751
+MPI,2,1,medium,5,0.475646,0.027079
+MPI,2,1,large,5,4.658035,0.30215
+MPI,4,1,small,1,0.085597,0.006836
+MPI,4,1,medium,1,0.955043,0.038588
+MPI,4,1,large,1,10.265577,0.500318
+MPI,4,1,small,2,0.097242,0.004139
+MPI,4,1,medium,2,1.15349,0.049965
+MPI,4,1,large,2,11.977251,0.491846
+MPI,4,1,small,3,0.09986,0.009726
+MPI,4,1,medium,3,1.19165,0.059298
+MPI,4,1,large,3,10.358833,0.456588
+MPI,4,1,small,4,0.073781,0.00508
+MPI,4,1,medium,4,1.19973,0.047787
+MPI,4,1,large,4,10.332245,0.345431
+MPI,4,1,small,5,0.10027,0.003496
+MPI,4,1,medium,5,1.254241,0.034269
+MPI,4,1,large,5,10.277893,0.367012
+MPI,8,1,small,1,0.094808,0.005386
+MPI,8,1,medium,1,1.004482,0.033577
+MPI,8,1,large,1,9.577058,0.459232
+MPI,8,1,small,2,0.086734,0.008787
+MPI,8,1,medium,2,0.971739,0.054578
+MPI,8,1,large,2,9.949227,0.384321
+MPI,8,1,small,3,0.087053,0.013552
+MPI,8,1,medium,3,1.051048,0.093628
+MPI,8,1,large,3,13.722997,0.577869
+MPI,8,1,small,4,0.213045,0.010546
+MPI,8,1,medium,4,1.402304,0.068276
+MPI,8,1,large,4,13.207197,0.329035
+MPI,8,1,small,5,0.089272,0.00887
+MPI,8,1,medium,5,1.117305,0.030179
+MPI,8,1,large,5,10.991287,0.448222
+Hybrid(OpenMP + MPI),1,4,small,1,0.045206,0.004102
+Hybrid(OpenMP + MPI),1,4,medium,1,0.454075,0.036846
+Hybrid(OpenMP + MPI),1,4,large,1,4.357107,0.322791
+Hybrid(OpenMP + MPI),1,4,small,2,0.042268,0.003713
+Hybrid(OpenMP + MPI),1,4,medium,2,0.454194,0.03807
+Hybrid(OpenMP + MPI),1,4,large,2,4.944734,0.332067
+Hybrid(OpenMP + MPI),1,4,small,3,0.044375,0.00347
+Hybrid(OpenMP + MPI),1,4,medium,3,0.460457,0.038425
+Hybrid(OpenMP + MPI),1,4,large,3,4.32168,0.334779
+Hybrid(OpenMP + MPI),1,4,small,4,0.042648,0.003865
+Hybrid(OpenMP + MPI),1,4,medium,4,0.454142,0.037597
+Hybrid(OpenMP + MPI),1,4,large,4,5.056063,0.357442
+Hybrid(OpenMP + MPI),1,4,small,5,0.049215,0.003967
+Hybrid(OpenMP + MPI),1,4,medium,5,0.510405,0.035837
+Hybrid(OpenMP + MPI),1,4,large,5,5.547162,0.392852
+Hybrid(OpenMP + MPI),2,2,small,1,0.053482,0.002776
+Hybrid(OpenMP + MPI),2,2,medium,1,0.573816,0.027177
+Hybrid(OpenMP + MPI),2,2,large,1,5.325026,0.237541
+Hybrid(OpenMP + MPI),2,2,small,2,0.044067,0.002557
+Hybrid(OpenMP + MPI),2,2,medium,2,0.487249,0.032004
+Hybrid(OpenMP + MPI),2,2,large,2,4.677128,0.276357
+Hybrid(OpenMP + MPI),2,2,small,3,0.046647,0.002535
+Hybrid(OpenMP + MPI),2,2,medium,3,0.490595,0.031036
+Hybrid(OpenMP + MPI),2,2,large,3,5.105978,0.354987
+Hybrid(OpenMP + MPI),2,2,small,4,0.084539,0.005796
+Hybrid(OpenMP + MPI),2,2,medium,4,0.544367,0.030815
+Hybrid(OpenMP + MPI),2,2,large,4,4.742779,0.316098
+Hybrid(OpenMP + MPI),2,2,small,5,0.045414,0.002628
+Hybrid(OpenMP + MPI),2,2,medium,5,0.469052,0.028307
+Hybrid(OpenMP + MPI),2,2,large,5,4.926977,0.292914
+Hybrid(OpenMP + MPI),4,1,small,1,0.116985,0.003403
+Hybrid(OpenMP + MPI),4,1,medium,1,1.054881,0.033258
+Hybrid(OpenMP + MPI),4,1,large,1,10.789152,0.412163
+Hybrid(OpenMP + MPI),4,1,small,2,0.099446,0.003348
+Hybrid(OpenMP + MPI),4,1,medium,2,1.434473,0.059423
+Hybrid(OpenMP + MPI),4,1,large,2,13.138913,0.331226
+Hybrid(OpenMP + MPI),4,1,small,3,0.09505,0.003328
+Hybrid(OpenMP + MPI),4,1,medium,3,1.175327,0.039842
+Hybrid(OpenMP + MPI),4,1,large,3,14.728574,0.418048
+Hybrid(OpenMP + MPI),4,1,small,4,0.102467,0.005647
+Hybrid(OpenMP + MPI),4,1,medium,4,1.23553,0.032666
+Hybrid(OpenMP + MPI),4,1,large,4,11.329922,0.331136
+Hybrid(OpenMP + MPI),4,1,small,5,0.095613,0.00343
+Hybrid(OpenMP + MPI),4,1,medium,5,0.931586,0.043674
+Hybrid(OpenMP + MPI),4,1,large,5,10.926297,0.36493
